@@ -1,6 +1,6 @@
 {
   "name": "geo-doctor",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "description": "AI Search / ChatGPT Visibility Diagnostic & One-Click llms.txt + JSON-LD Fix Pack Generator",
   "type": "module",
   "main": "./src/auditor.mjs",

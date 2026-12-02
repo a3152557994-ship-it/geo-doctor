@@ -2,6 +2,8 @@ import {
   SAMPLES,
   auditSite,
   probeLiveUrl,
+  redactFixAsset,
+  verifyLicenseToken,
 } from "./auditor.js";
 
 const STUDIO_CONTACT = {
@@ -9,19 +11,23 @@ const STUDIO_CONTACT = {
   emailSecondary: "3152557994@qq.com",
 };
 
+const STORAGE_KEY_LICENSE = "geo_doctor_opc1_key";
+const STORAGE_KEY_EXIT_EXP = "geo_doctor_exit_offer_exp";
+const STORAGE_KEY_EXIT_SHOWN = "geo_doctor_exit_shown";
+
 const I18N = {
   zh: {
     navSelfAudit: "自检本站标杆 (100分)",
-    navUnlock: "免费导出修复包 / 代部署",
-    heroBadge: "12 项 ChatGPT / Perplexity / Claude 推荐度硬核体检 · 全套修复包 100% 免费免码导出",
+    navUnlock: "$7 试用 / $39 买断解锁",
+    heroBadge: "免费 12 项体检 + 前 6 行代码试看 · $7 试用 3 天（后 $29/月）· $39 买断（50% OFF）· $129 通卡白牌",
     heroTitle: 'AI 时代客户先问 ChatGPT：<br>你的独立站会被<span class="hero-serif">直接推荐</span>，还是当场隐身？',
-    heroLead: "3 秒排查 OAI-SearchBot 放行、/llms.txt 与 Product + Offer + FAQPage JSON-LD 缺失。0–100 体检报告与全套 5 项一键修复包现已 $0 / ¥0 免费全量开放；嫌改代码麻烦可预约 $199 / ¥499 工程师人工代部署。",
-    heroPricingPill: "自助修复包 $0 免费全开 · 人工代部署 $199 / ¥499",
-    heroZeroLeak: "源码仅在本地浏览器解析 · 绝不上传商业隐私",
-    heroBuyLink: "免费导出修复包 →",
+    heroLead: "Otterly / Peec 每年收 $1,140–$5,940 只画报表却不帮你改一行代码。GEO Doctor 免费测出 12 项红灯病灶并生成专属代码前 6 行试看；解锁 Pro 仅需 $39.00 USD（国内 ¥69 限时 7 折）一键导出 /llms.txt、JSON-LD、vs-competitor.html 竞品截胡页与 IndexNow 推送。",
+    heroPricingPill: "每天不到 $0.11（$39.00 USD 买断 50% OFF · 立省 $309/年）· $7 3天试用 · ¥499 人工全包",
+    heroZeroLeak: "源码与验签 100% 本地浏览器运行 · 绝不上传商业隐私",
+    heroBuyLink: "查看三档定价与解锁 →",
     modeATab: "模式 A：在线 URL 并发探测",
     modeBTab: "模式 B：粘贴源码精确体检（抗跨域防拦截）",
-    btnRunUrl: "立即体检 URL",
+    btnRunUrl: "立即免费体检 URL",
     modeAHint: "并发探测目标页 HTML、/robots.txt、/llms.txt 与 /sitemap.xml（优先直连，受跨域限制时自动回退公开读取通道；绝不伪造结果）。",
     sampleBarLabel: "一键载入典型实盘样例：",
     labelSourceUrl: "目标页面 URL（用于生成规范 canonical 与 /llms.txt 链接）",
@@ -33,30 +39,27 @@ const I18N = {
     statPass: "绿灯通过",
     statWarn: "黄灯待优",
     statFail: "红灯阻断",
-    ctaGenerateFix: "免费复制/导出专属修复包 ($0)",
-    checksHeading: "12 项 AI 推荐度诊断明细",
+    ctaGenerateFix: "查看前 6 行专属修复代码 →",
+    checksHeading: "12 项 AI 推荐度诊断明细（免费全量开放）",
     filterAll: "全部 (12)",
     filterFail: "红灯阻断",
     filterWarn: "黄灯提醒",
     filterPass: "已通过",
-    previewHeading: "专属 /llms.txt 核心摘要速览（下方已免费解锁全套 5 项文件）",
-    previewSub: "已自动提取站点名称、产品类型、明文定价与卖点层级；完整 /llms.txt、llms-full.txt、JSON-LD 与 20 个买家自测提问可在下方直接免费导出。",
-    btnCopyPreview: "复制摘要",
-    pricingHeading: "全套 5 项修复包 $0 免费开放 · 另供工程师人工代部署",
-    pricingSub: "不设收费墙拦人：自助修复包 100% 免费免码导出；如需工程师代改 Shopify / WordPress 主题并验收结构化数据，可预约人工代部署。",
-    plan1Tag: "100% 免费开放 · 免注册免激活码",
-    plan1Title: "自助单站一键修复包 (Fix Pack)",
-    plan1Cta: "向上滚动免费导出（$0）",
-    plan2Tag: "数创引擎工作室 · 省心托管",
-    plan2Title: "Shopify / WordPress 人工代部署",
-    plan2Cta: "预约人工代部署（$199 / ¥499）",
-    btnCopyAsset: "一键复制",
-    btnDownloadAsset: "免费导出文件",
+    previewHeading: "专属 /llms.txt 核心摘要试看（下方已生成 7 项完整代码，前 6 行免费验货）",
+    previewSub: "已按你当前站点自动生成专属 /llms.txt、llms-full.txt、JSON-LD、robots 补丁、vs-competitor.html 截胡页、IndexNow 推送命令与 20 条买家自测问题。",
+    btnCopyPreview: "复制 10 行预览",
+    pricingHeading: "解锁专属 7 项可执行代码包 & 竞品截胡页（三档透明方案）",
+    pricingSub: "免费看前 6 行真实代码验货；输入下方 OPC1. 激活码秒解全文复制与一键下载（支持 Ed25519 本地毫秒验签，无任何月租暗扣）。",
+    btnCopyAsset: "🔒 解锁后复制全文",
+    btnDownloadAsset: "🔒 解锁后下载文件",
+    btnCopyAssetUnlocked: "一键复制全文",
+    btnDownloadAssetUnlocked: "导出文件",
     selfAuditLabel: "透明自测基准：12/12 自动化规范实测通过（5.0 / 5.0 · 1 条公开测试套件验证记录 · 零虚构买家评价）",
     btnAuditSelfNow: "立即实测本站分数 →",
     faqHeading: "常见问题（FAQ）",
-    allAccessTitle: "🎉 全站 18 款效率与防封微工具 100% 免费开放 · 离线百宝箱 & 严选基础设施",
-    allAccessDesc: "前往 OPC 免费总站一键转存离线工具百宝箱，或查阅 AWS Bedrock / 静态住宅网络合规防封指南与开源赞赏通道。",
+    allAccessTitle: "🛠️ 嫌改 Shopify / WordPress 代码麻烦？48 小时人工交钥匙全包（$199.00 / 国内 ¥499 · 新客立减 ¥300，原价 ¥799）",
+    allAccessDesc: "工程师代修改 theme.liquid + 注入零报错 Schema + 送 3 张抢行业龙头流量的 vs-竞品英文页 + Bing IndexNow 强推，交付 Google 全绿验收图（红灯不消全额退）。",
+    plan2Cta: "预约 48h 人工代部署（立减 ¥300）→",
     probingText: "正在并发探测目标页、robots.txt、llms.txt 与 sitemap.xml（最多等待 8 秒）…",
     probeFailedPrefix: "在线抓取受阻（绝不伪造结果）：",
     probeFailedGuide: "Shopify / Cloudflare 站点常拦截浏览器跨域请求。点击下方按钮一键切换「模式 B」，粘贴源码即可 100% 精准体检！",
@@ -66,22 +69,23 @@ const I18N = {
     warnLabel: "待优",
     failLabel: "阻断",
     fixPrefix: "修复建议：",
-    projectionFmt: (curr, proj) => `当前 AI 推荐准备度：<strong>${curr}/100</strong> → 部署免费 Fix Pack 后预计可达 <strong>${proj}/100</strong>`,
-    unlockedMeta: "✓ 100% 免费免码全解锁 — 可直接一键复制或导出文件",
+    projectionFmt: (curr, proj) => `当前 AI 推荐准备度：<strong>${curr}/100</strong> → 实装 7 项 Fix Pack 后预计可达 <strong>${proj}/100</strong>`,
+    lockedMeta: "🔒 试看模式（仅露前 6 行真实代码 · 选择下方 $7 试用 / $39 买断立即解锁全文）",
+    unlockedMeta: "✓ Pro 已解锁 — 可直接一键复制全文或导出文件",
   },
   en: {
     navSelfAudit: "Self-Audit This Page (100/100)",
-    navUnlock: "Free Fix Pack & DFY",
-    heroBadge: "12-Point ChatGPT / Perplexity / Claude Readiness Audit · 100% Free Unlocked Fix Pack",
+    navUnlock: "$7 Trial / $39 Pro",
+    heroBadge: "Free 12-Point Audit + 6-Line Code Teaser · $7 3-Day Trial · $39 Lifetime (50% OFF) · $129 Agency White-Label",
     heroTitle: 'Buyers Ask ChatGPT First:<br>Will AI <span class="hero-serif">Recommend</span> Your Store or Skip It?',
-    heroLead: "Check OAI-SearchBot access, /llms.txt, and Product + Offer + FAQPage JSON-LD in 3 seconds. Export all 5 Fix Pack files for $0 Free, or book $199 / ¥499 Done-For-You deployment.",
-    heroPricingPill: "Self-Serve Fix Pack $0 Free · Done-For-You $199 / ¥499",
-    heroZeroLeak: "100% client-side HTML parsing · Zero source upload",
-    heroBuyLink: "Export Free Fix Pack →",
+    heroLead: "Otterly & Peec charge $95–$495/mo just to show reports without writing code. Audit 12 signals free with a 6-line live code preview; unlock full /llms.txt, JSON-LD, vs-competitor.html, and IndexNow scripts for $39.00 USD (50% OFF — saves $309/yr).",
+    heroPricingPill: "Less than $0.11/day ($39.00 USD Lifetime 50% OFF) · $7 3-Day Trial · $199 Done-For-You",
+    heroZeroLeak: "100% client-side parsing & Ed25519 verification · Zero source upload",
+    heroBuyLink: "Compare 3 Plans & Unlock →",
     modeATab: "Mode A: Live URL Concurrent Probe",
     modeBTab: "Mode B: Paste Source (100% Offline Precision)",
-    btnRunUrl: "Audit Live URL",
-    modeAHint: "Concurrently probes HTML, /robots.txt, /llms.txt, and /sitemap.xml (direct fetch first, public reader fallback on CORS; never fabricates scores).",
+    btnRunUrl: "Audit Live URL Free",
+    modeAHint: "Concurrently probes HTML, /robots.txt, /llms.txt, and /sitemap.xml (direct fetch first, public reader fallback on CORS).",
     sampleBarLabel: "Load real-world sample:",
     labelSourceUrl: "Target Page URL (used for canonical & /llms.txt links)",
     btnCopyCurl: "Copy curl fetch command",
@@ -92,30 +96,27 @@ const I18N = {
     statPass: "Passed",
     statWarn: "Warnings",
     statFail: "Blocked",
-    ctaGenerateFix: "Export Free Fix Pack ($0)",
-    checksHeading: "12-Point AI Search Diagnostic Breakdown",
+    ctaGenerateFix: "Preview First 6 Lines of Fix Code →",
+    checksHeading: "12-Point AI Search Diagnostic Breakdown (Free)",
     filterAll: "All (12)",
     filterFail: "Red Fails",
     filterWarn: "Warnings",
     filterPass: "Passed",
-    previewHeading: "Tailored /llms.txt Summary (Full 5-File Fix Pack Unlocked Free Below)",
-    previewSub: "Auto-extracted from your site title, entity type, plaintext pricing, and headings.",
-    btnCopyPreview: "Copy Summary",
-    pricingHeading: "100% Free Self-Serve Fix Pack & Optional Done-For-You Deployment",
-    pricingSub: "Zero paywalls on the software — export all 5 files free, or book an engineer to deploy into Shopify / WordPress.",
-    plan1Tag: "100% Free · No Login · No Keys",
-    plan1Title: "Single-Site Fix Pack",
-    plan1Cta: "Scroll Up to Export Free ($0)",
-    plan2Tag: "Managed Service",
-    plan2Title: "Shopify / WordPress Done-For-You",
-    plan2Cta: "Book Done-For-You ($199 / ¥499)",
-    btnCopyAsset: "Copy Code",
-    btnDownloadAsset: "Download File",
+    previewHeading: "Tailored /llms.txt Teaser (Full 7-File Fix Pack Generated Below)",
+    previewSub: "Includes /llms.txt, llms-full.txt, JSON-LD, robots patch, vs-competitor.html, IndexNow command, and 20 audit prompts.",
+    btnCopyPreview: "Copy 10-Line Preview",
+    pricingHeading: "Unlock Full 7-File Fix Pack & vs-Competitor Page",
+    pricingSub: "Inspect the first 6 tailored lines free; paste your OPC1. Trial, Lifetime ($39), or Agency ($129) key below to unlock.",
+    btnCopyAsset: "🔒 Unlock to Copy Full Code",
+    btnDownloadAsset: "🔒 Unlock to Download",
+    btnCopyAssetUnlocked: "Copy Full Code",
+    btnDownloadAssetUnlocked: "Download File",
     selfAuditLabel: "Transparent Self-Benchmark: 12/12 automated checks verified (5.0 / 5.0 · 1 open test-suite audit · zero fabricated reviews)",
     btnAuditSelfNow: "Test This Site Now →",
     faqHeading: "Frequently Asked Questions",
-    allAccessTitle: "🎉 All 18 OPC Micro-Tools Are 100% Free · Offline Bundle & Cloud Guides",
-    allAccessDesc: "Grab the offline toolkit bundle on OPC Hub or explore compliant cloud & residential ISP guides.",
+    allAccessTitle: "🛠️ Want Us to Deploy Into Shopify / WordPress in 48h? ($199.00 USD / ¥499 CNY · Save ¥300)",
+    allAccessDesc: "Includes theme.liquid schema injection, 3 vs-competitor comparison pages, Bing IndexNow push & Google Rich Results validation.",
+    plan2Cta: "Book 48h Done-For-You →",
     probingText: "Concurrently probing HTML, /robots.txt, /llms.txt, and /sitemap.xml (timeout 8s)...",
     probeFailedPrefix: "Live fetch blocked (never fabricated): ",
     probeFailedGuide: "Switch to Mode B to paste HTML & robots.txt for 100% accurate offline analysis.",
@@ -125,8 +126,9 @@ const I18N = {
     warnLabel: "WARN",
     failLabel: "FAIL",
     fixPrefix: "Fix: ",
-    projectionFmt: (curr, proj) => `Current AI Readiness: <strong>${curr}/100</strong> → Projected after Free Fix Pack: <strong>${proj}/100</strong>`,
-    unlockedMeta: "✓ 100% Free & Unlocked — Copy or download any deliverable directly",
+    projectionFmt: (curr, proj) => `Current AI Readiness: <strong>${curr}/100</strong> → Projected after 7-File Fix Pack: <strong>${proj}/100</strong>`,
+    lockedMeta: "🔒 Free Teaser (First 6 tailored lines shown · Choose $7 Trial or $39 Pro below to unlock full files)",
+    unlockedMeta: "✓ Pro Unlocked — Copy or download any full deliverable directly",
   },
 };
 
@@ -136,7 +138,8 @@ const state = {
   filter: "all",
   activeAsset: "llmsTxt",
   report: null,
-  unlocked: true,
+  unlocked: false,
+  isAgency: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -190,6 +193,7 @@ function applyLanguage() {
   $("btn-lang-toggle").textContent = state.lang === "zh" ? "Switch to EN" : "切换中文";
 
   if (state.report) renderReport();
+  renderDeliverableAsset();
 }
 
 function setMode(mode) {
@@ -280,6 +284,10 @@ function getAssetPayload(assetKey) {
       return { text: pack.jsonLdScriptTag, filename: "geo-doctor-schema.json", downloadText: pack.jsonLdJson, mime: "application/json;charset=utf-8" };
     case "robotsTxtPatch":
       return { text: pack.robotsTxtPatch, filename: "robots.txt", mime: "text/plain;charset=utf-8" };
+    case "vsCompetitorHtml":
+      return { text: pack.vsCompetitorHtml, filename: "vs-competitor.html", mime: "text/html;charset=utf-8" };
+    case "indexNowPushSh":
+      return { text: pack.indexNowPushSh, filename: "indexnow-push.sh", mime: "text/plain;charset=utf-8" };
     case "buyerPrompts":
       return {
         text: pack.buyerPrompts.join("\n"),
@@ -294,8 +302,63 @@ function getAssetPayload(assetKey) {
 function renderDeliverableAsset() {
   const dict = I18N[state.lang];
   const { text } = getAssetPayload(state.activeAsset);
-  $("deliverable-pre").textContent = text;
-  $("deliverable-meta").textContent = dict.unlockedMeta;
+  $("deliverable-pre").textContent = state.unlocked ? text : redactFixAsset(text, 6);
+  $("deliverable-meta").textContent = state.unlocked ? dict.unlockedMeta : dict.lockedMeta;
+  $("btn-copy-asset").textContent = state.unlocked ? dict.btnCopyAssetUnlocked : dict.btnCopyAsset;
+  $("btn-download-asset").textContent = state.unlocked ? dict.btnDownloadAssetUnlocked : dict.btnDownloadAsset;
+}
+
+async function applyLicenseCheck(rawToken, persist = true) {
+  const token = String(rawToken || "").trim();
+  const feedback = $("license-feedback");
+  const wlBrand = $("input-agency-brand");
+  const wlBtn = $("btn-export-whitelabel");
+
+  if (!token) {
+    state.unlocked = false;
+    state.isAgency = false;
+    wlBrand.disabled = true;
+    wlBtn.disabled = true;
+    localStorage.removeItem(STORAGE_KEY_LICENSE);
+    feedback.textContent = "🔒 当前为试看模式：每个交付件仅显示前 6 行真实代码，选择下方方案秒解全文。";
+    feedback.style.color = "#b45309";
+    renderDeliverableAsset();
+    return false;
+  }
+
+  const res = await verifyLicenseToken(token, { expectedProduct: "geo-doctor" });
+  if (res.valid) {
+    state.unlocked = true;
+    state.isAgency = res.payload?.p === "*" || res.payload?.plan === "all-access";
+    if (persist) localStorage.setItem(STORAGE_KEY_LICENSE, token);
+    wlBrand.disabled = !state.isAgency;
+    wlBtn.disabled = !state.isAgency;
+    feedback.textContent = state.isAgency
+      ? "🏢 已解锁 Agency 白牌通卡（全 7 项代码 + 顶部无水印甲方报告导出）"
+      : "✅ 已解锁 GEO Doctor Pro 全套 7 项交付件（Ed25519 本地验签通过）";
+    feedback.style.color = "#047857";
+    renderDeliverableAsset();
+    return true;
+  }
+
+  state.unlocked = false;
+  state.isAgency = false;
+  wlBrand.disabled = true;
+  wlBtn.disabled = true;
+  feedback.textContent = `❌ 激活码无效 (${res.reason})：请核对 OPC1. 完整字符，或购买 $7 试用 / $39 买断码。`;
+  feedback.style.color = "#dc2626";
+  renderDeliverableAsset();
+  return false;
+}
+
+function buildWhiteLabelReportHtml() {
+  const r = state.report;
+  if (!r) return "";
+  const agency = ($("input-agency-brand").value || "").trim() || "Digital Growth Partner";
+  const rows = r.checks
+    .map((c) => `<tr><td><strong>${escapeHtml(c.titleZh)}</strong><br><small>${escapeHtml(c.evidenceZh)}</small></td><td>${c.status.toUpperCase()} (${c.score}/${c.maxScore})</td></tr>`)
+    .join("\n");
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>${escapeHtml(r.extracted.brandName)} — AI Search Audit by ${escapeHtml(agency)}</title><style>body{font-family:system-ui,sans-serif;max-width:840px;margin:32px auto;padding:0 16px;line-height:1.6;}table{width:100%;border-collapse:collapse;}th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left;}</style></head><body><div style="font-size:12px;color:#2563eb;font-weight:700;">Prepared by ${escapeHtml(agency)}</div><h1>AI Search Visibility Audit: ${escapeHtml(r.extracted.brandName)}</h1><p>URL: ${escapeHtml(r.extracted.url || "N/A")} · Score: <strong>${r.score}/100 (Grade ${r.grade})</strong> → Projected after Fix Pack: <strong>${r.preview.projectedScore}/100</strong></p><table><thead><tr><th>Diagnostic Signal</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
 }
 
 async function copyText(text, btn) {
@@ -415,7 +478,7 @@ function openDfyModal() {
 
   const brief = [
     `【数创引擎工作室 · GEO 人工代部署预约】`,
-    `【服务内容】Shopify / WordPress 人工代部署 ($199 USD / ¥499 CNY · 含2次微调)`,
+    `【服务内容】Shopify / WordPress 48h 代部署 ($199 / ¥499 · 新客立减 ¥300，含 3 张 vs-竞品页)`,
     `【目标站点】${r?.extracted?.url || $("input-live-url").value || "N/A"} (${r ? `${r.score}/100 ${r.grade}` : "N/A"})`,
     failedTitles ? `【待修复项】\n${failedTitles}` : null,
   ]
@@ -427,6 +490,31 @@ function openDfyModal() {
   const body = encodeURIComponent(brief);
   $("link-mailto-qq").href = `mailto:${STUDIO_CONTACT.emailSecondary}?cc=${STUDIO_CONTACT.emailPrimary}&subject=${subject}&body=${body}`;
   $("order-modal").classList.remove("hidden");
+}
+
+// Persisted 24h Exit-Intent coupon timer (never resets on reload)
+let exitTimerId = null;
+function ensureExitDeadline() {
+  let exp = Number(localStorage.getItem(STORAGE_KEY_EXIT_EXP) || 0);
+  if (!exp) {
+    exp = Date.now() + 24 * 3600 * 1000;
+    localStorage.setItem(STORAGE_KEY_EXIT_EXP, String(exp));
+  }
+  return exp;
+}
+function tickExitCountdown() {
+  const exp = ensureExitDeadline();
+  const rem = Math.max(0, Math.floor((exp - Date.now()) / 1000));
+  const h = String(Math.floor(rem / 3600)).padStart(2, "0");
+  const m = String(Math.floor((rem % 3600) / 60)).padStart(2, "0");
+  const s = String(rem % 60).padStart(2, "0");
+  $("geo-exit-countdown").textContent = rem > 0 ? `${h}:${m}:${s}` : "EXPIRED";
+}
+function openExitCouponModal() {
+  ensureExitDeadline();
+  tickExitCountdown();
+  if (!exitTimerId) exitTimerId = setInterval(tickExitCountdown, 1000);
+  $("exit-coupon-modal").classList.remove("hidden");
 }
 
 function initEvents() {
@@ -498,12 +586,24 @@ function initEvents() {
     });
   });
 
+  $("btn-unlock-license").addEventListener("click", () => {
+    applyLicenseCheck($("input-opc-license").value);
+  });
+
   $("btn-copy-asset").addEventListener("click", (e) => {
+    if (!state.unlocked) {
+      openExitCouponModal();
+      return;
+    }
     const { text } = getAssetPayload(state.activeAsset);
     copyText(text, e.currentTarget);
   });
 
   $("btn-download-asset").addEventListener("click", () => {
+    if (!state.unlocked) {
+      openExitCouponModal();
+      return;
+    }
     const payload = getAssetPayload(state.activeAsset);
     const content = payload.downloadText || payload.text;
     const blob = new Blob([content], { type: payload.mime });
@@ -513,6 +613,27 @@ function initEvents() {
     a.download = payload.filename;
     a.click();
     URL.revokeObjectURL(url);
+  });
+
+  $("btn-export-whitelabel").addEventListener("click", () => {
+    if (!state.isAgency) return;
+    const html = buildWhiteLabelReportHtml();
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "white-label-geo-audit-report.html";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  $("btn-buy-cn-pro")?.addEventListener("click", () => {
+    navigator.clipboard.writeText("3152557994");
+    alert("已复制微信号/QQ：3152557994\n备注「GEO Doctor ¥69早鸟买断」，付款秒发 OPC1. 永久激活码！");
+  });
+  $("btn-buy-cn-agency")?.addEventListener("click", () => {
+    navigator.clipboard.writeText("3152557994");
+    alert("已复制微信号/QQ：3152557994\n备注「Agency 全站通卡 ¥299（直降¥300）」，秒发最高权限白牌通卡！");
   });
 
   $("btn-order-dfy").addEventListener("click", openDfyModal);
@@ -527,6 +648,21 @@ function initEvents() {
   $("btn-copy-qq-mail")?.addEventListener("click", (e) => copyText(STUDIO_CONTACT.emailSecondary, e.currentTarget));
   $("btn-copy-gmail-addr")?.addEventListener("click", (e) => copyText(STUDIO_CONTACT.emailPrimary, e.currentTarget));
 
+  $("btn-open-exit-coupon")?.addEventListener("click", openExitCouponModal);
+  $("btn-close-exit-modal")?.addEventListener("click", () => $("exit-coupon-modal").classList.add("hidden"));
+  $("btn-dismiss-exit-coupon")?.addEventListener("click", () => $("exit-coupon-modal").classList.add("hidden"));
+  $("btn-copy-geo-coupon")?.addEventListener("click", () => {
+    navigator.clipboard.writeText("WELCOME25 · 3152557994");
+    alert("已复制「WELCOME25」与微信号 3152557994！发微信备注 WELCOME25 立享 ¥49（25% OFF）秒发激活码。");
+  });
+
+  document.addEventListener("mouseleave", (e) => {
+    if (e.clientY <= 0 && !state.unlocked && !localStorage.getItem(STORAGE_KEY_EXIT_SHOWN)) {
+      localStorage.setItem(STORAGE_KEY_EXIT_SHOWN, "1");
+      openExitCouponModal();
+    }
+  });
+
   $("btn-self-audit").addEventListener("click", () => {
     setMode("url");
     $("input-live-url").value = "https://a3152557994-ship-it.github.io/geo-doctor/";
@@ -540,6 +676,11 @@ function initEvents() {
 
 async function bootstrap() {
   initEvents();
+  const savedKey = localStorage.getItem(STORAGE_KEY_LICENSE);
+  if (savedKey) {
+    $("input-opc-license").value = savedKey;
+    await applyLicenseCheck(savedKey, false);
+  }
   applyLanguage();
   await runSelfAudit();
 }

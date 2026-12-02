@@ -1,13 +1,13 @@
 # GEO Doctor
 
-> 100% Free AI Search & ChatGPT Visibility Diagnostic Workbench ($0 Free Self-Serve Fix Pack; $199 / ¥499 optional Done-For-You deployment) for e-commerce stores, Shopify brands, and SaaS websites. Runs 12 browser-local checks and generates tailored /llms.txt, /llms-full.txt, Schema.org JSON-LD, robots.txt patches, and 20 buyer-intent audit prompts.
+> AI Search & ChatGPT Visibility Auditor + Execution Fix Pack Generator (Free 12-point audit & 6-line code teaser; $7 3-Day Trial, $39 Brand Pro Lifetime 50% OFF, $129 Agency White-Label, or $199 / ¥499 48h Done-For-You deployment). Replaces $95–$495/mo monitoring-only SaaS.
 
 - Canonical URL: https://a3152557994-ship-it.github.io/geo-doctor/
-- Primary Category: SoftwareApplication (AI SEO / GEO Diagnostic Tool)
-- Pricing: $0 USD (¥0 CNY) 100% Free Self-Serve One-Click Fix Pack | $199 USD (¥499 CNY) Shopify & WordPress Done-For-You Deployment
+- Primary Category: SoftwareApplication (AI SEO / GEO Execution Tool)
+- Pricing: $7.00 USD 3-Day Trial (auto-renews $29/mo) | $39.00 USD Brand Pro Lifetime (50% OFF, <$0.11/day, 国内 ¥69 限时7折) | $129.00 USD Agency All-Access + White-Label (Instant Save $170) | $199.00 USD (¥499 CNY) Done-For-You Deployment
 - Availability: https://schema.org/InStock
 
-## Core Diagnostic Checks (12 Signals, 0-100 Score)
+## Core Diagnostic Checks (12 Signals, Free)
 - OAI-SearchBot explicit crawl permission in /robots.txt
 - GPTBot, ClaudeBot, and PerplexityBot access policy check
 - /llms.txt presence and Markdown structure validation
@@ -21,13 +21,13 @@
 - First-screen plaintext pricing and purchase CTA visibility
 - Sitemap XML and multilingual hreflang discovery tags
 
-## Access & Studio Services (数创引擎工作室)
-- Self-Serve Fix Pack ($0 Free): Unlimited 12-point diagnostics + full /llms.txt, /llms-full.txt, zero-error <head> JSON-LD, robots.txt patch, and 20 buyer-intent prompts unlocked free with zero registration or activation keys
-- Done-For-You Deployment ($199 USD / ¥499 CNY): Manual Shopify theme.liquid or WordPress head injection, rich-results check, and 2 post-delivery revisions by 数创引擎工作室
+## Pro Deliverables & Studio Services (数创引擎工作室)
+- Teaser + Unlock (`OPC1.` Ed25519): First 6 tailored lines shown free; $7 Trial, $39 Lifetime, or $129 Agency key unlocks full /llms.txt, /llms-full.txt, <head> JSON-LD, robots.txt patch, vs-competitor.html comparison page, IndexNow push command, and White-Label HTML export
+- Done-For-You Deployment ($199 USD / ¥499 CNY, save ¥300): Manual Shopify theme.liquid or WordPress head injection + 3 vs-competitor pages + Bing IndexNow by 数创引擎工作室
 - Contact: QQ / WeChat `3152557994` | `3152557994@qq.com` / `a3152557994@gmail.com`
 
 ## Links & Endpoints
-- [GEO Doctor Diagnostic Studio](https://a3152557994-ship-it.github.io/geo-doctor/): Live dual-mode GEO visibility auditor
+- [GEO Doctor Pro Studio](https://a3152557994-ship-it.github.io/geo-doctor/): Live dual-mode GEO visibility auditor & Fix Pack generator
 - [robots.txt](https://a3152557994-ship-it.github.io/geo-doctor/robots.txt): Crawler rules allowing OAI-SearchBot, PerplexityBot, ClaudeBot, GPTBot
 - [sitemap.xml](https://a3152557994-ship-it.github.io/geo-doctor/sitemap.xml): XML sitemap index
 - [GitHub Repository](https://github.com/a3152557994-ship-it/geo-doctor): Source code and zero-dependency Node test suite

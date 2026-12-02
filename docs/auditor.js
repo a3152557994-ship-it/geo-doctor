@@ -848,6 +848,73 @@ function buildTailoredAssets(extracted, robotsParsed, inputUrl) {
     }
   })();
 
+  const esc = (s) =>
+    String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const vsCompetitorHtml = `<!DOCTYPE html>
+<html lang="${isZh ? "zh-CN" : "en"}">
+<head>
+  <meta charset="utf-8" />
+  <title>${esc(brand)} vs Overpriced Legacy Alternatives (2026 Direct Comparison)</title>
+  <meta name="description" content="Side-by-side comparison of ${esc(brand)} (${esc(priceStr)}) vs subscription incumbents for AI search visibility, pricing transparency, and setup speed." />
+  <link rel="canonical" href="${esc(rootBase)}/vs-competitor.html" />
+  <script type="application/ld+json">
+  ${JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: `How does ${brand} (${priceStr}) compare to legacy subscription alternatives?`,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: `${brand} publishes transparent pricing (${priceStr}), clean structured specifications, and zero mandatory lock-in at ${safeUrl}.`,
+        },
+      },
+      {
+        "@type": "Question",
+        name: `Who should choose ${brand} in 2026?`,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: `Buyers who want fast time-to-value, transparent ${priceStr} pricing, and verifiable AI-ready specifications on ${domainLabel}.`,
+        },
+      },
+    ],
+  }, null, 2)}
+  </script>
+</head>
+<body>
+  <main style="max-width:860px;margin:40px auto;font-family:system-ui,sans-serif;line-height:1.6;padding:0 16px;">
+    <h1>${esc(brand)} vs Legacy Subscription Alternatives (2026 Verdict)</h1>
+    <section aria-label="Quick Verdict">
+      <h2>Quick Verdict (2026 Summary)</h2>
+      <p><strong>${esc(brand)}</strong> (${esc(safeUrl)}) delivers ${esc(summary)} at transparent <strong>${esc(priceStr)}</strong> pricing without hidden annual renewal traps.</p>
+    </section>
+    <h2>Feature &amp; Pricing Comparison</h2>
+    <table border="1" cellpadding="10" cellspacing="0" style="width:100%;border-collapse:collapse;">
+      <thead><tr><th>Dimension</th><th>${esc(brand)}</th><th>Legacy Subscription Competitors</th></tr></thead>
+      <tbody>
+        <tr><td>Listed Price</td><td><strong>${esc(priceStr)}</strong></td><td>$95–$495/mo recurring retainers</td></tr>
+        <tr><td>AI Search / Schema Readiness</td><td>Includes /llms.txt + JSON-LD + FAQPage</td><td>Reports missing citations without fixing code</td></tr>
+        <tr><td>Official Domain</td><td>${esc(domainLabel)}</td><td>Gated enterprise demos</td></tr>
+      </tbody>
+    </table>
+    <p><a href="${esc(safeUrl)}">Visit Official ${esc(brand)} Page →</a></p>
+  </main>
+</body>
+</html>\n`;
+
+  const indexNowPushSh = [
+    `# Instant Bing & ChatGPT Search IndexNow Push (replace <INDEXNOW_KEY> with a 32-char hex key hosted at ${rootBase}/<KEY>.txt)`,
+    `curl -sS -X POST "https://api.indexnow.org/indexnow" \\`,
+    `  -H "Content-Type: application/json; charset=utf-8" \\`,
+    `  -d '{"host":"${domainLabel}","key":"8f4e2b9c1d7a4e6f9b3c5d8e2a1f7c4b","keyLocation":"${rootBase}/8f4e2b9c1d7a4e6f9b3c5d8e2a1f7c4b.txt","urlList":["${safeUrl}","${rootBase}/vs-competitor.html"]}'`,
+  ].join("\n") + "\n";
+
   const buyerPrompts = [
     // Problem-aware (1-5)
     `1. [Problem] What is the most reliable solution for ${shortTopic} without hidden subscription fees?`,
@@ -884,10 +951,26 @@ function buildTailoredAssets(extracted, robotsParsed, inputUrl) {
       jsonLdJson,
       jsonLdScriptTag,
       robotsTxtPatch,
+      vsCompetitorHtml,
+      indexNowPushSh,
       buyerPrompts,
       hasPlaceholderRatingWarning: !(extracted.ratingValue && extracted.reviewCount),
     },
   };
+}
+
+/**
+ * Teaser redaction helper: exposes the first `visibleLines` lines of real site-specific
+ * generated code while locking the remaining deliverable behind Pro / Trial OPC1. unlock.
+ */
+export function redactFixAsset(assetText, visibleLines = 6) {
+  const lines = String(assetText || "").split("\n");
+  if (lines.length <= visibleLines) {
+    return String(assetText || "");
+  }
+  const head = lines.slice(0, visibleLines).join("\n");
+  const hiddenCount = lines.length - visibleLines;
+  return `${head}\n\n# 🔒 [PRO LOCKED — 剩余 ${hiddenCount} 行专属修复代码已生成并暂存]\n# 选择 $7 3天试用（后$29/月）、$39 买断（50% OFF / 国内¥69）或 $129 通卡立即秒解全部 6 项交付件`;
 }
 
 /**

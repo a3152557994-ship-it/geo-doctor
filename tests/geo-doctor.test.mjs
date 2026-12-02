@@ -12,6 +12,7 @@ import {
   auditSite,
   parseRobotsTxt,
   parseJsonLdBlocks,
+  redactFixAsset,
   verifyLicenseToken,
 } from "../src/auditor.mjs";
 import * as browserAuditor from "../docs/auditor.js";
@@ -271,5 +272,12 @@ test("GEO Doctor's own docs/ site passes all 12 checks with 100/100 benchmark sc
   assert.equal(report.grade, "A+");
   assert.equal(report.tierColor, "green");
   assert.equal(report.checks.every((c) => c.status === "pass"), true);
+  assert.match(report.fixPack.vsCompetitorHtml, /Quick Verdict \(2026 Summary\)/);
+  assert.match(report.fixPack.vsCompetitorHtml, /FAQPage/);
+  assert.match(report.fixPack.indexNowPushSh, /api\.indexnow\.org\/indexnow/);
+
+  const redacted = redactFixAsset(report.fixPack.vsCompetitorHtml, 6);
+  assert.match(redacted, /PRO LOCKED/);
+  assert.doesNotMatch(redacted, /api\.indexnow\.org/);
 });
 
