@@ -22,4 +22,4 @@ Replace `$95–$495/mo` monitoring-only GEO dashboards (Otterly, Peec AI, Ahrefs
 
 ## Pricing & Support (数创引擎工作室)
 - `$7` 3-Day Sprint Trial (auto-renews `$29/mo`, cancel anytime) · `$39` Brand Pro Lifetime (`50% OFF`, 国内 `¥69` 限时7折) · `$129` Agency All-Access + White-Label (`Instant Save $170`, 国内 `¥299` 直降¥300) · `$199 / ¥499` Managed 48h Done-For-You Deployment.
-- Checkout & Contact: https://creem.io/stores/replyradar · `3152557994@qq.com` · `a3152557994@gmail.com` · WeChat/QQ `3152557994`
+- Checkout & Contact (Creem Live): https://www.creem.io/payment/prod_1sKCxLywSDAzsiO7N5Psq6 · `3152557994@qq.com` · `a3152557994@gmail.com` · WeChat/QQ `3152557994`

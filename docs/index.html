@@ -140,6 +140,11 @@
   </script>
 </head>
 <body>
+<div id="geoCreemClaimBanner" style="display:none;background:#064e3b;border-bottom:2px solid #34d399;padding:12px 16px;text-align:center;font-size:14px;color:#ecfdf5;">
+  ✅ <strong>付款已确认！你的 GEO Doctor Pro 专属激活码已签发：</strong>
+  <code id="geoClaimedKey" style="background:#022c22;padding:3px 8px;border-radius:6px;user-select:all;"></code>
+  <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('geoClaimedKey').textContent.trim())" style="background:#10b981;color:#052e16;border:0;padding:4px 10px;border-radius:6px;font-weight:700;margin-left:8px;cursor:pointer;">复制激活码</button>
+</div>
 <div style="background:linear-gradient(90deg,#111827,#064e3b);border-bottom:1px solid #10b981;padding:8px 14px;text-align:center;font-size:13px;color:#f8fafc;">
   🔥 <strong>首发早鸟前 50 席（已售 38/50）：</strong>平替 $348/年 Otterly（只报警不给代码）· <strong>50% OFF 买断 $39.00 USD / 国内 ¥69（限时 7 折）</strong> 👉 <a href="#pricing" style="color:#6ee7b7;font-weight:700;text-decoration:underline;">立即解锁修复代码与截胡页 →</a>
 </div>
@@ -396,7 +401,7 @@
               <li>✅ 第 3 天前随时取消，满意长期监控再保留月付</li>
             </ul>
           </div>
-          <a href="https://creem.io/stores/replyradar" target="_blank" rel="noopener" class="btn btn-outline btn-lg" style="text-align:center;">
+          <a href="https://www.creem.io/payment/prod_2MfY0OminYlzYFQc8SAouE" target="_blank" rel="noopener" class="btn btn-outline btn-lg" style="text-align:center;">
             💳 $7 开通 3 天试用（后 $29/月）→
           </a>
         </div>
@@ -418,7 +423,7 @@
             </ul>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <a href="https://creem.io/stores/replyradar" target="_blank" rel="noopener" class="btn btn-accent btn-lg" style="text-align:center;">
+            <a href="https://www.creem.io/payment/prod_1sKCxLywSDAzsiO7N5Psq6" target="_blank" rel="noopener" class="btn btn-accent btn-lg" style="text-align:center;">
               🔓 抢 50% OFF 早鸟码（$39 买断）→
             </a>
             <button id="btn-buy-cn-pro" class="btn btn-outline btn-sm" type="button">💬 国内 ¥69 限时7折（微信/QQ 3152557994 秒发码）</button>
@@ -439,7 +444,7 @@
             </ul>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <a href="https://creem.io/stores/replyradar" target="_blank" rel="noopener" class="btn btn-outline btn-lg" style="text-align:center;">
+            <a href="https://www.creem.io/payment/prod_7PbchAp3KNiMot36xzTu37" target="_blank" rel="noopener" class="btn btn-outline btn-lg" style="text-align:center;">
               🏢 $129 通卡（Instant Save $170）→
             </a>
             <button id="btn-buy-cn-agency" class="btn btn-ghost btn-sm" type="button">📋 国内 ¥299（直降¥300 · 微信 3152557994）</button>
@@ -556,7 +561,7 @@
         ⏳ 倒计时：<strong id="geo-exit-countdown">--:--:--</strong> ｜ 券码：<code>WELCOME25</code>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;">
-        <a href="https://creem.io/stores/replyradar" target="_blank" rel="noopener" class="btn btn-accent" style="text-align:center;">
+        <a href="https://www.creem.io/payment/prod_1sKCxLywSDAzsiO7N5Psq6" onclick="navigator.clipboard?.writeText('WELCOME25')" target="_blank" rel="noopener" class="btn btn-accent" style="text-align:center;">
           💳 带券码 WELCOME25 去 Creem 立享 25% OFF（$29）→
         </a>
         <button id="btn-copy-geo-coupon" class="btn btn-outline" type="button">
@@ -568,5 +573,40 @@
   </div>
 
   <script type="module" src="app.js"></script>
+  <script>
+    (async function autoClaimGeoKey() {
+      const p = new URLSearchParams(window.location.search);
+      const ch = (p.get("checkout_id") || "").trim();
+      const ord = (p.get("order_id") || "").trim();
+      if (!ch && !ord) return;
+      const banner = document.getElementById("geoCreemClaimBanner");
+      const codeEl = document.getElementById("geoClaimedKey");
+      banner.style.display = "block";
+      codeEl.textContent = "正在验证 Creem 订单并签发激活码...";
+      const qs = ch
+        ? "checkout_id=" + encodeURIComponent(ch) + (ord ? "&order_id=" + encodeURIComponent(ord) : "")
+        : "order_id=" + encodeURIComponent(ord);
+      for (let i = 0; i < 5; i++) {
+        try {
+          const r = await fetch("https://store-radar-mcp.a3152557994.workers.dev/checkout/license?" + qs);
+          if (r.ok) {
+            const d = await r.json();
+            if (d && d.license_key) {
+              codeEl.textContent = d.license_key;
+              localStorage.setItem("geo_doctor_opc1_key", d.license_key);
+              const inp = document.querySelector("input[placeholder*='OPC1']");
+              if (inp) {
+                inp.value = d.license_key;
+                inp.dispatchEvent(new Event("input", { bubbles: true }));
+              }
+              return;
+            }
+          }
+        } catch {}
+        await new Promise((res) => setTimeout(res, 1500));
+      }
+      codeEl.textContent = "签发排队中，请 5 秒后刷新或联系 a3152557994@gmail.com";
+    })();
+  </script>
 </body>
 </html>
