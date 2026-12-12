@@ -190,6 +190,13 @@
         <span data-i18n="heroZeroLeak">源码与验签 100% 本地浏览器运行 · 绝不上传商业隐私</span>
         <a href="#pricing" data-i18n="heroBuyLink">查看三档定价与解锁 →</a>
       </div>
+      <div style="max-width:960px;margin:24px auto 4px;background:var(--bg-card);border:1px solid var(--border-strong);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-card);text-align:left;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--bg-subtle);border-bottom:1px solid var(--border);">
+          <span style="font-size:13.5px;color:var(--ink-primary);font-weight:600;">🎬 15s 实盘演示：12 项 AI 搜索可见度体检 + 6 件套修复包一键生成（1080p 60fps）</span>
+          <button id="gdSoundToggle" class="btn btn-primary btn-sm" type="button" onclick="(function(){var v=document.getElementById('gdHeroVideo'),b=document.getElementById('gdSoundToggle');if(!v)return;if(v.muted){v.muted=false;v.currentTime=0;v.controls=true;v.play();b.textContent='🔇 切回静音预览 / Mute Demo';}else{v.muted=true;v.play();b.textContent='🔊 播放 15 秒有声实测演示 / Watch with Sound';}})()">🔊 播放 15 秒有声实测演示 / Watch with Sound</button>
+        </div>
+        <video id="gdHeroVideo" src="./assets/geo-doctor-demo-15s.mp4" poster="./assets/geo-doctor-demo-15s-poster.jpg" autoplay muted loop playsinline preload="metadata" style="width:100%;aspect-ratio:16/9;display:block;background:#0b1120;"></video>
+      </div>
     </section>
 
     <section class="card workbench" id="workbench">
